@@ -194,8 +194,46 @@
     .bar { height: 12px; border-radius: 9px; background: var(--line); position: relative; overflow: hidden; flex: 1; }
     .bar i { position: absolute; top: 0; bottom: 0; border-radius: 9px; background: var(--acc); }
     .compose { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding: 12px 0; }
-    .msg { width: fit-content; max-width: 80%; padding: 9px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    /* Polls */
+    .poll-box { margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+    .poll-opt {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .poll-opt.picked { border-color: var(--acc); font-weight: 700; }
+    .poll-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: color-mix(in srgb, var(--acc) 24%, transparent);
+      pointer-events: none;
+    }
+    .poll-meta { font-size: 12px; color: var(--dim); margin-top: 2px; }
+    .poll-form { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* DMs, GCs, Typing & Seen */
+    .msg-wrap { margin: 6px 0; }
+    .msg { width: fit-content; max-width: 80%; padding: 9px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
     .msg.me { margin-left: auto; background: var(--acc); color: var(--on); border-color: transparent; }
+    .msg-sender { font-size: 11px; color: var(--dim); margin: 0 0 2px 6px; font-weight: 700; }
+    .seen-lbl { text-align: right; font-size: 11.5px; color: var(--dim); margin-top: 2px; padding-right: 4px; }
+    .typing-dots { display: inline-flex; gap: 3px; align-items: center; vertical-align: middle; margin-left: 4px; }
+    .typing-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--acc); animation: blink 1.1s infinite; }
+    .typing-dots i:nth-child(2) { animation-delay: .2s; }
+    .typing-dots i:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+
     .banner { height: 110px; border-radius: 0 0 18px 18px; background: linear-gradient(130deg, #121524, #3a2230 55%, #23314d); }
     .tabs { display: flex; justify-content: space-around; margin-top: 12px; border-bottom: 1px solid var(--line); }
     .tabs button { padding: 8px 12px; color: var(--dim); font-weight: 600; }
@@ -220,9 +258,9 @@
     nav button { font-size: 11px; color: var(--dim); min-width: 56px; }
     nav span { display: block; font-size: 20px; }
     nav [aria-current="true"] { color: var(--acc); font-weight: 800; }
-    .new ul { margin: 6px 0 0; padding-left: 20px; }
 
-    /* Modal */
+    /* Modal: strictly hidden when [hidden] is set */
+    #modal[hidden] { display: none !important; }
     #modal { position: fixed; inset: 0; background: #0009; backdrop-filter: blur(4px); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
     .sheet {
       background: var(--bg);
@@ -238,6 +276,7 @@
     .sheet .wide { border-radius: 16px; text-align: left; }
 
     /* Grouped Glass Toast */
+    #toast[hidden] { display: none !important; }
     #toast {
       position: fixed;
       top: calc(env(safe-area-inset-top, 0px) + 74px);
@@ -301,7 +340,7 @@
     <div class="wrap" id="head"></div>
     <div class="wrap top-bar">
       <div id="status" role="status">Ready</div>
-      <button type="button" class="key-btn" id="keyBtn">🔑 API Key</button>
+      <button type="button" class="key-btn" id="keyBtn">🔑 Set API Key</button>
     </div>
   </header>
   <main class="wrap" id="view"></main>
@@ -325,12 +364,12 @@
       NathanWilliams: C("Nathan", "CARS. GYM. thats it", "Cocky gearhead rival. ALL CAPS bursts and 😤.", 22000, null, 25),
       PrefectPriya: C("Priya Kapoor", "Prefect. Yes, I will report that.", "Strict, formal, long words, softer than she looks.", 1900, null, 265),
       cupidstwin: C("Elijah", "i film things. sometimes i go to class", "Sleepy film kid who talks like a movie critic.", 1200, null, 95),
-      heyemoboy: C("Jasper", "static and eyeliner", "Moody poetic lowercase musician, dry but loyal.", 19700, null, 220),
+      heyemoboy: C("Jasper", "static and eyeliner", "Moody poetic solo songwriter, dry but loyal.", 19700, null, 220),
       acexx: C("Ace", "bet", "Daredevil who dares everyone. Very short messages.", 3100, null, 285),
-      draccie: C("Draccie", "bassist. do not perceive me", "Deadpan goth bassist, brutally honest.", 2700, null, 0),
+      draccie: C("Draccie", "bassist. do not perceive me", "Deadpan goth who critiques sound and lyrics bluntly.", 2700, null, 0),
       dantee: C("Dante", "back stairwell regular", "Cool skipper who knows every hiding spot and everyone's business.", 7600, null, 245),
       "rafi.rolls": C("Rafi Santos", "skateboard confiscated 4x", "Cheerful skater, chaotic optimist, bad puns.", 2300, null, 45),
-      yunabeats: C("Yuna Park", "drumsticks in every pocket", "Competitive drummer wanting to start a band. Blunt, energetic.", 3400, null, 190),
+      yunabeats: C("Yuna Park", "drumsticks in every pocket", "Competitive beat & rhythm kid. Blunt, energetic.", 3400, null, 190),
       "bianca.reign": C("Bianca Reyes", "table one. ask around", "Queen bee who runs the popular clique. Sweet voice, sharp edges.", 31000, null, 310),
       "kenji.exe": C("Kenji Mori", "i fixed the wifi. you're welcome", "Quiet tech kid who finds out things. Precise, sarcastic.", 900, null, 170),
       "lou.lucky": C("Lou Navarro", "canteen economist", "Hustler who trades snacks and secrets. Chatty, charming.", 4100, null, 70),
@@ -339,7 +378,18 @@
 
     let n = 0;
     const uid = () => Date.now().toString(36) + (n++);
-    const post = (who, text, day, likes, replies = []) => ({ id: uid(), who, text, day, likes, reposts: Math.round(likes / 40), replies });
+    const makePoll = (question, options) => {
+      const clean = (options || []).map(x => String(x || "").trim()).filter(Boolean);
+      if (!question || clean.length < 2) return null;
+      return {
+        question: String(question).trim(),
+        options: clean.map(label => ({ label, votes: Math.floor(Math.random() * 14) + 1 })),
+        picked: null
+      };
+    };
+    const post = (who, text, day, likes, replies = [], poll = null) => ({
+      id: uid(), who, text, day, likes, reposts: Math.round(likes / 40), replies, poll
+    });
 
     const fresh = () => {
       const chars = CAST();
@@ -347,27 +397,37 @@
       chars.sabrinadavidd_.unlocked = true;
       return {
         day: 1, energy: 20, lvl: 1, xp: 0, points: 0, followers: 1, aura: 0, humor: 0, progress: 0, milestone: 0, tokens: 0, pc: 0,
-        goal: "become the most well-known student in school and a great guitarist with a band people talk about",
+        goal: "become a well-known solo musician and release albums people actually listen to",
         world: "A regular high school where most kids break the rules: skipping class, sneaking out, and hanging out in places they shouldn't.",
-        me: { name: "Vance Whitmere", bio: "Just another face in the hallway, trying to make sure I'm the one people actually talk about." },
+        me: { name: "Vance Whitmere", bio: "Solo musician in the making, writing songs & working toward my first album." },
         skills: { Guitar: 0, Charisma: 0, Wit: 0, Rebellion: 0 },
         chars, pics: {}, unread: {},
-        story: null, // Player's daily note (resets each day)
-        charNotes: { // NPC daily notes (resets each day)
+        story: null,
+        charNotes: {
           sabrinadavidd_: "cinnamon rolls on 4th st were elite",
-          heyemoboy: "3am static sounds better in mono",
-          yunabeats: "stairwell auditions still open",
-          dantee: "back stairwell is unlocked btw"
+          heyemoboy: "late night demo notes hit different",
+          dantee: "back stairwell is unlocked btw",
+          ChloChlo: "heard someone is writing new tracks 👀"
         },
         posts: [
           post("NathanWilliams", "NEW WHEELS ARRIVED TODAY 😤 who wants a ride or are u all stayin losers 😤", 1, 222),
           post("sabrinadavidd_", "that new bakery on 4th street displays the cinnamon rolls like art. i had no choice but to buy three", 1, 41),
-          post("heyemoboy", "radio static at 3am. writing something to it", 1, 197),
+          post("heyemoboy", "late night demo notes at 3am. writing something to it", 1, 197, [], makePoll("Which solo vibe fits late night tracks better?", ["Acoustic & raw", "Moody synth & guitar"])),
           post("cupidstwin", "sleeping during math is the only thing keeping me sane in this building", 1, 62),
-          post("PrefectPriya", "Reminder: the back stairwell is not a lounge. I am keeping a list.", 1, 18),
-          post("yunabeats", "need a guitarist who can keep up. auditions in the stairwell. bring your own ego", 1, 94)
+          post("PrefectPriya", "Reminder: the back stairwell is not a lounge. I am keeping a list.", 1, 18)
         ],
         dms: {},
+        gcs: [
+          {
+            id: "gc-westbridge",
+            name: "Westbridge Hangout",
+            members: ["sabrinadavidd_", "ChloChlo", "heyemoboy", "dantee"],
+            messages: [
+              { who: "ChloChlo", text: "ok who actually has music on repeat rn 👀", seen: true },
+              { who: "sabrinadavidd_", text: "i've been sketching album cover ideas in class again lol ✨", seen: true }
+            ]
+          }
+        ],
         notes: [{ who: "sabrinadavidd_", text: "followed you", quote: "", day: 1, kind: "social" }],
         quests: [
           { text: "Make your first post.", xp: 40 },
@@ -382,7 +442,58 @@
     const COST = { post: 2, reply: 1, dm: 0, invite: 3, event: 3, chars: 3 };
     const maxEnergy = () => 20;
     const need = () => 60 + 20 * S.lvl;
-    const MS = ["Get people to learn your name","Make one real friend","Play guitar in front of one person","Reach 100 followers","Learn your first full song","Post a clip of you playing","Get a classmate to share your post","Win over a skeptic","Jam in the back stairwell","Turn a rival into an unlikely ally","Get complimented by a teacher","Write your own riff","Gather three people for a jam","Get recognized in the canteen","Finish an original song","Land a joke that goes school-wide","Reach 1K followers","Form a band with a name","Hold your first band practice","Earn Priya's grudging respect","Play at lunch break","Get requested by a stranger","Make a poster for your band","Survive a bad performance","Get a song played at a school event","Become known in another grade","Collab with a musician from another group","Get a fan page","Headline a battle of the bands","Beat Nathan at something","Reach 5K followers","Record a demo","Get your song stuck in everyone's head","Befriend the queen bee","Fill the gym for a show","Get a good rumor spread about you","Teach someone to play guitar","Get featured in the school paper","Master a hard solo","Reach 20K followers","Play an off-campus gig","Hear students chant your name","Unite two rival cliques","Get a standing ovation","Release your first EP","Become the face of the school","Reach 50K followers","Headline the end-of-year concert","Shift the school's social hierarchy","Become a school legend"];
+    const MS = [
+      "Get people to learn your solo name",
+      "Make one real friend",
+      "Play a solo song in front of one person",
+      "Reach 100 followers",
+      "Write your first full solo song",
+      "Post a clip of your solo playing",
+      "Get a classmate to share your song post",
+      "Win over a music skeptic",
+      "Record a rough demo in the stairwell",
+      "Turn a rival into an unlikely supporter",
+      "Get complimented on your songwriting",
+      "Write your own signature riff",
+      "Test two new solo tracks with classmates",
+      "Get recognized in the canteen for your music",
+      "Finish your debut solo single",
+      "Land a lyric or line that goes school-wide",
+      "Reach 1K followers",
+      "Pick a solo artist title & visual aesthetic",
+      "Put together a 4-song demo tape",
+      "Earn Priya's grudging respect",
+      "Perform a solo set at lunch break",
+      "Get a track request from a stranger",
+      "Design cover art for your first release",
+      "Bounce back from a rough open-mic set",
+      "Get one of your solo songs played at a school event",
+      "Become known in another grade",
+      "Collab on a feature with another student",
+      "Get a listener fan page",
+      "Play a standout solo showcase set",
+      "Beat Nathan's attention in the feed",
+      "Reach 5K followers",
+      "Record studio-quality solo demos",
+      "Get a chorus stuck in everyone's head",
+      "Win over the popular crowd",
+      "Draw a packed crowd for a solo set",
+      "Get a good rumor spread about your next album",
+      "Share songwriting tips with someone",
+      "Get featured in Westbridge Daily",
+      "Master a signature solo piece",
+      "Reach 20K followers",
+      "Play an off-campus solo set",
+      "Hear students chant your name",
+      "Bring different cliques to the same show",
+      "Get a standing ovation",
+      "Release your debut Solo EP",
+      "Become the solo artist everyone talks about",
+      "Reach 50K followers",
+      "Headline the end-of-year solo set",
+      "Release your first full-length Album",
+      "Become a solo music legend at Westbridge"
+    ];
     const MSKILLS = ["Guitar", "Charisma", "Wit", "Rebellion"];
     const msFx = i => ({ xp: 40 + i * 4, sk: MSKILLS[i % 4], aura: i % 2 ? 0 : 4, humor: i % 2 ? 4 : 0 });
     const msCost = j => (j < 25 ? 2 : 3) + (j % 2);
@@ -397,10 +508,10 @@
 
     const SAFE = "Hard rules that override everything: every character is a high school student. No sexual content or innuendo; romance is only sweet (dates, holding hands, saying i love you). No drug, alcohol or smoking use shown as cool, and no self-harm.";
     const FORMAT = `Reply with ONLY valid JSON, all fields optional:
-{"narration":"one short sentence","followers":0,"aura":0,"humor":0,"progress":0,"xp":0,"rel":{"handle":0},"likes":0,"reposts":0,"replies":[{"who":"handle","text":""}],"posts":[{"who":"handle","text":"","likes":0,"replies":[{"who":"handle","text":""}]}],"dms":[{"who":"handle","text":""}],"notifications":[{"who":"handle","text":"did something","quote":""}],"invites":[{"who":"handle","accept":true,"quote":""}],"notes":{"handle":"short note"},"questsDone":["exact quest text"],"newQuests":[{"text":"","xp":90}],"newCharacters":[{"handle":"","name":"","bio":"","vibe":""}],"memories":[{"who":"handle","text":"short memory"}],"why":{"followers":"","aura":"","humor":"","rel":{"handle":""}},"ending":""}
-Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aura/humor -12 to 12; progress 0-4). "followers" is -10 to 10 growth score. Use exact handles. Max 3 posts, 3 dms, 5 replies. Characters marked LOCKED have no relationship yet: never include them in rel or have them accept/receive invites.`;
+{"narration":"one short sentence","followers":0,"aura":0,"humor":0,"progress":0,"xp":0,"rel":{"handle":0},"likes":0,"reposts":0,"replies":[{"who":"handle","text":""}],"posts":[{"who":"handle","text":"","likes":0,"replies":[{"who":"handle","text":""}],"poll":{"question":"","options":["opt1","opt2"]}}],"dms":[{"who":"handle","text":""}],"gcReplies":[{"who":"handle","text":""}],"notifications":[{"who":"handle","text":"did something","quote":""}],"invites":[{"who":"handle","accept":true,"quote":""}],"notes":{"handle":"short note"},"questsDone":["exact quest text"],"newQuests":[{"text":"","xp":90}],"newCharacters":[{"handle":"","name":"","bio":"","vibe":""}],"memories":[{"who":"handle","text":"short memory"}],"why":{"followers":"","aura":"","humor":"","rel":{"handle":""}},"ending":""}
+Numbers are CHANGES (rel changes -2 to 2; in DMs/GCs only sign matters; xp 0-15; aura/humor -12 to 12; progress 0-4). "followers" is -10 to 10 growth score. Use exact handles. Max 3 posts, 3 dms, 5 replies. Characters marked LOCKED have no relationship yet: never include them in rel or have them accept/receive invites.`;
 
-    let S = fresh(), view = { tab: "home" }, busy = false, drafts = {}, lastEnding = "", tt, scene = null, chosen = new Set();
+    let S = fresh(), view = { tab: "home" }, busy = false, typingTarget = null, drafts = {}, lastEnding = "", tt, scene = null, chosen = new Set();
 
     const $ = id => document.getElementById(id);
     const list = x => Array.isArray(x) ? x : [];
@@ -500,7 +611,7 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
     function errMsg(e) {
       if (!e) return "That didn't go through. Try again.";
       if (e.message === "NO_KEY") return "Add your Groq API key first.";
-      if (e.status === 401) return "Invalid Groq API key. Check it under 🔑 API Key.";
+      if (e.status === 401) return "Invalid Groq API key. Check it under 🔑 Set API Key.";
       if (e.status === 429) return "Groq rate limit hit. Wait a moment and try again.";
       return "Network or Groq error. Try again.";
     }
@@ -567,14 +678,14 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
     }
 
     function save() {
-      try { localStorage.setItem("wb_github_v1", JSON.stringify(S)); } catch {}
+      try { localStorage.setItem("wb_github_v2", JSON.stringify(S)); } catch {}
     }
 
     const reply = r => ({ who: handle(r && r.who), text: String((r && r.text) || "") });
     function gain(xp) { S.xp += xp; while (S.xp >= need()) { S.xp -= need(); S.lvl++; S.points += 3; } }
     function finish(match) { for (const q of S.quests.filter(match)) gain(q.xp); S.quests = S.quests.filter(q => !match(q)); }
 
-    async function act(what, cost, apply, key, focus) {
+    async function act(what, cost, apply, key, focus, typingLabel) {
       if (busy) return;
       if (!getApiKey()) { openKeyModal(); say("Add your Groq API key to play."); return; }
       if (S.energy < cost) { say("Out of energy. Tap Next day to refill."); return; }
@@ -586,20 +697,38 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
       S.energy -= cost;
       const target = apply && apply();
       delete drafts[key];
-      busy = true; render(); say("People are typing…");
+      busy = true;
+      typingTarget = typingLabel || null;
+      render();
+      say(typingTarget ? `${typingTarget} is typing…` : "People are typing…");
 
       const chars = Object.entries(S.chars).map(([h, c]) =>
         `${h} (${c.name}): ${c.vibe}${!c.unlocked ? " | LOCKED" : ""}${c.rel != null ? " | feeling " + Math.round(c.rel * 10) / 10 : ""}${c.mem && c.mem.length ? " | remembers: " + c.mem.slice(-5).join("; ") : ""}`
-      ).join("\n");
+      ).join("
+");
 
+      const activeGc = (S.gcs || []).find(g => g.id === focus);
       const ctx = {
         skillsOutOf100: S.skills, day: S.day, followers: S.followers,
         quests: S.quests.map(q => q.text), history: S.log.slice(-16),
         timeline: S.posts.slice(0, 6).map(p => ({ who: p.who, text: p.text, replies: p.replies.slice(-3) })),
-        dms: Object.fromEntries(Object.entries(S.dms).map(([k, v]) => [k, v.slice(k === focus ? -12 : -3)]))
+        dms: Object.fromEntries(Object.entries(S.dms).map(([k, v]) => [k, v.slice(k === focus ? -12 : -3)])),
+        gc: activeGc ? { name: activeGc.name, members: activeGc.members, recent: activeGc.messages.slice(-10) } : undefined
       };
 
-      const prompt = `You run a fictional high school social media roleplay game.\nPlayer: ${S.me.name} (@${ME}), bio: ${S.me.bio}\nWorld: ${S.world}\nGoal: ${S.goal}\nNever write the player's own lines.\n${SAFE}\nCharacters:\n${chars}\n${FORMAT}\n\nSTATE: ${JSON.stringify(ctx)}\n\nPLAYER NOW: ${what}`;
+      const prompt = `You run a fictional high school social media roleplay game.
+Player: ${S.me.name} (@${ME}), bio: ${S.me.bio}
+World: ${S.world}
+Goal: ${S.goal}
+Never write the player's own lines.
+${SAFE}
+Characters:
+${chars}
+${FORMAT}
+
+STATE: ${JSON.stringify(ctx)}
+
+PLAYER NOW: ${what}`;
 
       try {
         const r = await groqJson(prompt);
@@ -610,7 +739,7 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
         S.progress = clamp(S.progress + clamp(num(r.progress), 0, 4), 0, 100);
 
         const lvl = S.lvl;
-        const noXp = what.startsWith("Sleeps") || what.startsWith("DMs") || what.startsWith("Milestone");
+        const noXp = what.startsWith("Sleeps") || what.startsWith("DMs") || what.startsWith("GC:") || what.startsWith("Milestone");
         gain(noXp ? 0 : 10 + clamp(num(r.xp), 0, 15));
 
         for (const [start, q] of [["Posts:", "Make your first post."], ["Invites", "Invite someone to hang out."], ["Replies", "Reply to someone's post."]]) {
@@ -624,11 +753,11 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
           }
         }
 
-        const isDm = what.startsWith("DMs");
+        const isChat = what.startsWith("DMs") || what.startsWith("GC:");
         for (const [k, v] of Object.entries(r.rel || {})) {
           const h = handle(k);
           if (has(h) && S.chars[h].unlocked) {
-            S.chars[h].rel = clamp(num(S.chars[h].rel) + (isDm ? Math.sign(num(v)) * (0.1 + Math.random() * 0.4) : clamp(num(v), -2, 2)), -100, 100);
+            S.chars[h].rel = clamp(num(S.chars[h].rel) + (isChat ? Math.sign(num(v)) * (0.1 + Math.random() * 0.4) : clamp(num(v), -2, 2)), -100, 100);
           }
         }
 
@@ -639,7 +768,10 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
         }
 
         for (const p of list(r.posts).slice().reverse()) {
-          if (p && p.text) S.posts.unshift(post(handle(p.who), String(p.text), S.day, num(p.likes), list(p.replies).map(reply)));
+          if (p && p.text) {
+            const pollObj = p.poll ? makePoll(p.poll.question, p.poll.options) : null;
+            S.posts.unshift(post(handle(p.who), String(p.text), S.day, num(p.likes), list(p.replies).map(reply), pollObj));
+          }
         }
 
         for (const m of list(r.dms)) {
@@ -647,13 +779,28 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
             const w = handle(m.who);
             if (w === ME) continue;
             if (!Object.hasOwn(S.dms, w)) S.dms[w] = [];
-            S.dms[w].push(reply(m));
+            for (const old of S.dms[w]) if (old.who === ME) old.seen = true;
+            S.dms[w].push({ who: w, text: String(m.text), seen: true });
             if (!(view.tab === "chat" && view.who === w)) S.unread[w] = true;
+          }
+        }
+        if (what.startsWith("DMs @") && Array.isArray(S.dms[focus])) {
+          for (const msg of S.dms[focus]) if (msg.who === ME) msg.seen = true;
+        }
+
+        if (activeGc) {
+          for (const msg of activeGc.messages) if (msg.who === ME) msg.seen = true;
+          for (const gm of list(r.gcReplies)) {
+            if (gm && gm.text) {
+              const gw = handle(gm.who);
+              if (gw === ME) continue;
+              activeGc.messages.push({ who: gw, text: String(gm.text), seen: true });
+            }
           }
         }
 
         if (what.startsWith("Sleeps") && S.day === 2 && !Object.hasOwn(S.dms, "sabrinadavidd_")) {
-          S.dms.sabrinadavidd_ = [{ who: "sabrinadavidd_", text: "hi! it's Sabrina from class 🙂 i saw you followed me back and wanted to say hi. how's your first day been?" }];
+          S.dms.sabrinadavidd_ = [{ who: "sabrinadavidd_", text: "hi! it's Sabrina from class 🙂 i saw you followed me back and wanted to say hi. how's your first day been?", seen: true }];
           S.unread.sabrinadavidd_ = true;
         }
 
@@ -698,18 +845,22 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
         S.notes = S.notes.slice(0, 40);
         for (const k in S.dms) S.dms[k] = S.dms[k].slice(-30);
 
-        busy = false; render();
+        busy = false;
+        typingTarget = null;
+        render();
         say((S.lvl > lvl ? `⬆️ Level ${S.lvl}! +${(S.lvl - lvl) * 3} skill points. ` : "") + (r.narration ? String(r.narration) : "Done."));
         save();
 
         const d = deltas(b, r.why);
         lastEnding = String(r.ending || r.narration || "");
-        if (!what.startsWith("DMs") && !what.startsWith("Activity ended")) showToast(d);
+        if (!what.startsWith("DMs") && !what.startsWith("GC:") && !what.startsWith("Activity ended")) showToast(d);
         return d;
       } catch (e) {
         S = JSON.parse(before);
         if (typed) drafts[key] = typed;
-        busy = false; render();
+        busy = false;
+        typingTarget = null;
+        render();
         say(errMsg(e));
       }
     }
@@ -728,6 +879,38 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
       return div("compose", i, work(label, () => { const t = i.value.trim(); if (t) fn(t, key); }, "pill"));
     }
 
+    function votePoll(poll, idx) {
+      if (!poll) return;
+      if (poll.picked === idx) {
+        poll.options[idx].votes = Math.max(0, poll.options[idx].votes - 1);
+        poll.picked = null;
+      } else {
+        if (poll.picked != null && poll.options[poll.picked]) {
+          poll.options[poll.picked].votes = Math.max(0, poll.options[poll.picked].votes - 1);
+        }
+        poll.options[idx].votes += 1;
+        poll.picked = idx;
+      }
+      render();
+      save();
+    }
+
+    function renderPoll(poll) {
+      const box = div("poll-box", el("div", poll.question, "b"));
+      const total = poll.options.reduce((acc, o) => acc + num(o.votes), 0);
+      poll.options.forEach((opt, idx) => {
+        const pct = total > 0 ? Math.round((num(opt.votes) / total) * 100) : 0;
+        const picked = poll.picked === idx;
+        const b = btn("", () => votePoll(poll, idx), "poll-opt" + (picked ? " picked" : ""));
+        const fill = el("div", null, "poll-fill");
+        fill.style.width = pct + "%";
+        b.append(fill, el("span", (picked ? "✓ " : "") + opt.label), el("span", `${pct}%`, "dim"));
+        box.append(b);
+      });
+      box.append(el("div", `${total} vote${total === 1 ? "" : "s"} · tap to vote`, "poll-meta"));
+      return box;
+    }
+
     function card(p) {
       const body = div("grow", title(p.who, ` · Day ${p.day}`));
       const photo = p.text.match(/\[([^\]]+)\]/);
@@ -735,6 +918,7 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
       if (view.tab !== "thread") { t.style.cursor = "pointer"; t.onclick = () => go({ tab: "thread", id: p.id }); }
       body.append(t);
       if (photo) body.append(el("div", "📷 " + photo[1], "photo"));
+      if (p.poll) body.append(renderPoll(p.poll));
       const tog = (k, txt, label) => {
         const b = work(txt, () => { p[k] = !p[k]; render(); save(); }, p[k] ? "on" : "");
         b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", !!p[k]);
@@ -760,7 +944,7 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
         const w = div("",
           el("h2", "Your daily note"),
           el("div", "Shows above your avatar in the stories bar and resets when you tap Next day.", "dim"),
-          el("div", null, div("", ta)),
+          div("compose", ta),
           btn(live ? "Update note" : "Share note", () => {
             const txt = ta.value.trim();
             if (!txt) return;
@@ -794,8 +978,8 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
           S.pc = 0;
           S.day++;
           S.energy = maxEnergy();
-          S.story = null;     // Reset player's daily note
-          S.charNotes = {}; // Reset NPC daily notes
+          S.story = null;
+          S.charNotes = {};
         }
       );
     }
@@ -807,7 +991,8 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
       busy = true; render(); say("Something is happening…");
       const choiceFmt = 'Reply with ONLY JSON: {"situation":"2-3 sentences","options":["short action","short action","short action"]}.';
       try {
-        const r = await groqJson(`Player: ${S.me.name}. World: ${S.world} Goal: ${S.goal} Day ${S.day}. Recent: ${S.log.slice(-5).join(" | ")}. ${SAFE}\nCreate a realistic high school situation right now. ${choiceFmt}`);
+        const r = await groqJson(`Player: ${S.me.name}. World: ${S.world} Goal: ${S.goal} Day ${S.day}. Recent: ${S.log.slice(-5).join(" | ")}. ${SAFE}
+Create a realistic high school situation right now. ${choiceFmt}`);
         busy = false; render(); say("");
         choicePopup("🎲 Event", r.situation, r.options, c => {
           popup(null);
@@ -829,6 +1014,47 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
       return box;
     }
 
+    function openNewGcModal() {
+      const nameInput = el("input");
+      nameInput.type = "text";
+      nameInput.placeholder = "GC name (e.g. Studio & Demos)";
+
+      const picked = new Set(["sabrinadavidd_", "heyemoboy"]);
+      const listBox = div("card");
+      for (const h in S.chars) {
+        if (h === "westbridge.daily") continue;
+        const cb = el("input");
+        cb.type = "checkbox";
+        cb.checked = picked.has(h);
+        cb.onchange = () => cb.checked ? picked.add(h) : picked.delete(h);
+        listBox.append(add(el("label", null, "pick"), cb, el("span", `${name(h)} (@${h})`)));
+      }
+
+      const w = div("",
+        el("h2", "New Group Chat"),
+        el("div", "Pick at least 2 people for your GC.", "dim"),
+        div("compose", nameInput),
+        listBox,
+        btn("Create GC", () => {
+          const members = [...picked];
+          if (members.length < 2) { say("Pick at least 2 people for a GC."); return; }
+          const gcName = nameInput.value.trim() || members.slice(0, 3).map(h => name(h).split(" ")[0]).join(", ");
+          const gc = {
+            id: "gc-" + uid(),
+            name: gcName,
+            members,
+            messages: [{ who: members[0], text: `added you to ${gcName} 👋`, seen: true }]
+          };
+          S.gcs = [gc, ...(S.gcs || [])];
+          popup(null);
+          save();
+          go({ tab: "gc", id: gc.id });
+        }, "pill wide"),
+        btn("Cancel", () => popup(null), "soft wide")
+      );
+      popup(w);
+    }
+
     const popup = n => { const m = $("modal"); m.replaceChildren(); m.hidden = !n; if (n) m.append(div("sheet", n)); };
     const info = (h, b) => popup(div("", el("h2", h), el("div", b, "text"), btn("Close", () => popup(null), "pill wide")));
     const wait = m => div("", el("h2", m), el("div", "People are typing…", "dim"));
@@ -844,7 +1070,6 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
       return it;
     }
 
-    // Grouped Glassmorphic Toast
     function showToast(it) {
       const t = $("toast");
       t.replaceChildren();
@@ -896,7 +1121,8 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
       popup(wait("…"));
       const choiceFmt = 'Reply with ONLY JSON: {"situation":"2-3 sentences","options":["short action","short action","short action"]}.';
       try {
-        const r = await groqJson(`Player: ${S.me.name}. World: ${S.world} Goal: ${S.goal} Day ${S.day}. Activity: ${scene.text}. Attending: ${scene.who.map(h => h + " (" + name(h) + ")").join(", ")}. Log: ${scene.log.join(" > ")}. Choice: ${choice}. ${SAFE}\n${choiceFmt}`);
+        const r = await groqJson(`Player: ${S.me.name}. World: ${S.world} Goal: ${S.goal} Day ${S.day}. Activity: ${scene.text}. Attending: ${scene.who.map(h => h + " (" + name(h) + ")").join(", ")}. Log: ${scene.log.join(" > ")}. Choice: ${choice}. ${SAFE}
+${choiceFmt}`);
         scene.log.push(choice.slice(0, 100) + " => " + String(r.situation || "").slice(0, 120));
         scene.log = scene.log.slice(-8);
         choicePopup("📅 " + scene.text, r.situation, r.options, sceneStep, endScene);
@@ -927,7 +1153,6 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
       else h.append(div("line", el("span", "☀️ Day " + S.day, "b grow"), work("Next day", nextDay, "soft")), div("line", el("span", "⚡"), bar(S.energy / maxEnergy() * 100), el("span", `${S.energy}/${maxEnergy()}`, "dim")));
     }
 
-    // Grouped Alerts Tab
     function renderAlerts(v) {
       v.append(el("h2", "Notifications"));
       if (!S.notes.length) { v.append(el("div", "No notifications yet.", "dim")); return; }
@@ -974,6 +1199,47 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
       }
     }
 
+    function renderComposeTab(v) {
+      back({ tab: "home" });
+      const textArea = field("new", "What's happening? Describe a photo in [brackets]. Costs ⚡2.", "", 2);
+      const qInput = field("pq", "Optional poll question…", "", 0);
+      const o1 = field("po1", "Option 1", "", 0);
+      const o2 = field("po2", "Option 2", "", 0);
+      const o3 = field("po3", "Option 3 (optional)", "", 0);
+      const pollForm = div("poll-form",
+        el("div", "📊 Add a Poll (optional)", "b"),
+        qInput, o1, o2, o3
+      );
+
+      const submitBtn = work("Post", () => {
+        const t = textArea.value.trim();
+        if (!t) return;
+        const poll = makePoll(qInput.value, [o1.value, o2.value, o3.value]);
+        act(
+          "Posts: " + t + (poll ? ` [Poll: "${poll.question}" — ${poll.options.map(x => x.label).join(" / ")}]` : "") + ((S.pc || 0) >= 5 ? " (SPAM PENALTY: 5+ posts today)" : ""),
+          COST.post,
+          () => {
+            S.pc = (S.pc || 0) + 1;
+            const p = post(ME, t, S.day, 0, [], poll);
+            S.posts.unshift(p);
+            for (const k of ["pq", "po1", "po2", "po3"]) delete drafts[k];
+            view = { tab: "home" };
+            return p;
+          },
+          "new"
+        );
+      }, "pill");
+
+      v.append(div("compose", textArea, pollForm, submitBtn));
+    }
+
+    function renderTypingBubble(label) {
+      const dots = div("typing-dots", el("i"), el("i"), el("i"));
+      const b = div("msg", el("span", `${label} is typing`), dots);
+      b.style.color = "var(--dim)";
+      return div("msg-wrap", b);
+    }
+
     function render() {
       const v = $("view"), t = view.tab;
       v.replaceChildren();
@@ -984,13 +1250,10 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
 
       if (t === "home") {
         const rail = div("stories");
-        // Player story slot
         const myItem = div("story-item");
         if (hasNote(ME)) myItem.append(div("note-bubble", S.story.text));
         const myAv = avatar(ME, "s");
         if (!hasNote(ME)) myAv.style.borderColor = "var(--line)";
-        const myBtn = btn("", () => openNoteSheet(ME));
-        myBtn.style.display = "contents";
         myItem.append(myAv);
         if (!hasNote(ME)) myItem.append(div("note-plus", "+"));
         myItem.append(el("span", hasNote(ME) ? "Your note" : "Add note"));
@@ -998,7 +1261,6 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
         myItem.onclick = () => openNoteSheet(ME);
         rail.append(myItem);
 
-        // NPC story slots
         for (const h in S.chars) {
           const item = div("story-item");
           if (hasNote(h)) item.append(div("note-bubble", noteText(h)));
@@ -1012,16 +1274,7 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
         v.append(rail);
         S.posts.forEach(p => v.append(card(p)));
       } else if (t === "compose") {
-        back({ tab: "home" });
-        v.append(composer("new", "What's happening? Describe a photo in [brackets]. Costs ⚡2.", "Post", (text, key) =>
-          act("Posts: " + text + ((S.pc || 0) >= 5 ? " (SPAM PENALTY: 5+ posts today)" : ""), COST.post, () => {
-            S.pc = (S.pc || 0) + 1;
-            const p = post(ME, text, S.day, 0);
-            S.posts.unshift(p);
-            view = { tab: "home" };
-            return p;
-          }, key)
-        ));
+        renderComposeTab(v);
       } else if (t === "thread") {
         const p = S.posts.find(x => x.id === view.id);
         back({ tab: "home" });
@@ -1039,7 +1292,7 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
         v.append(el("h2", "Main goal"), div("card", el("div", S.goal, "b"), div("line", bar(S.progress), el("span", Math.round(S.progress) + "%")), el("div", S.world, "dim"), btn("🌍 Customize world", () => go({ tab: "world" }), "soft wide")));
         v.append(el("h2", "Milestones"), el("div", `✅ ${S.milestone}/50 cleared · 🔓 ${S.tokens || 0} unlock${S.tokens === 1 ? "" : "s"}`, "dim"));
         const i = S.milestone;
-        if (i >= MS.length) v.append(div("card", el("div", "🏆 All 50 milestones cleared!", "b")));
+        if (i >= MS.length) v.append(div("card", el("div", "🏆 All 50 solo milestones cleared!", "b")));
         else {
           const fx = msFx(i), lack = Math.max(0, msReq(i) - S.skills[fx.sk]), pts = Math.ceil(lack / 2);
           const claim = work(`🔓 Claim · ${pts ? pts + " point" + (pts === 1 ? "" : "s") : "free"}`, () =>
@@ -1078,7 +1331,15 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
         }, "soft wide");
         v.append(x);
       } else if (t === "dms") {
-        v.append(el("h2", "Messages"));
+        v.append(div("line", el("h2", "Group Chats", "grow"), btn("+ New GC", openNewGcModal, "pill")));
+        for (const g of (S.gcs || [])) {
+          const b = btn("", () => go({ tab: "gc", id: g.id }), "row");
+          const last = g.messages.at(-1);
+          add(b, avatar(last?.who || g.members[0] || ME), div("grow", el("div", `👥 ${g.name}`, "b"), el("div", last ? `${name(last.who)}: ${last.text}`.slice(0, 80) : `${g.members.length} members`, "dim")));
+          v.append(b);
+        }
+
+        v.append(el("h2", "Direct Messages"));
         for (const [k, m] of Object.entries(S.dms)) {
           const b = btn("", () => { delete S.unread[k]; go({ tab: "chat", who: k }); save(); }, "row");
           add(b, avatar(k), div("grow", el("div", (S.unread[k] ? "● " : "") + name(k), "b"), el("div", (m.at(-1)?.text || "").slice(0, 80), "dim")));
@@ -1089,10 +1350,44 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
         const w = view.who;
         back({ tab: "dms" });
         v.append(link(div("line", avatar(w), title(w)), w));
-        for (const m of S.dms[w] || []) v.append(el("div", m.text, "msg" + (m.who === ME ? " me" : "")));
+        const msgs = S.dms[w] || [];
+        let lastMeIdx = -1;
+        msgs.forEach((m, idx) => {
+          if (m.who === ME) lastMeIdx = idx;
+          v.append(div("msg-wrap", el("div", m.text, "msg" + (m.who === ME ? " me" : ""))));
+        });
+        if (lastMeIdx !== -1 && msgs[lastMeIdx]?.seen) {
+          v.append(el("div", "Seen", "seen-lbl"));
+        }
+        if (busy && typingTarget) v.append(renderTypingBubble(typingTarget));
         v.append(composer("d" + w, "Send a message (free)", "Send", (text, key) =>
-          act(`DMs @${w}: ${text} (reply in dms)`, COST.dm, () => { (S.dms[w] ||= []).push({ who: ME, text }); }, key, w)
+          act(`DMs @${w}: ${text} (reply in dms)`, COST.dm, () => {
+            (S.dms[w] ||= []).push({ who: ME, text, seen: false });
+          }, key, w, name(w))
         ));
+      } else if (t === "gc") {
+        const g = (S.gcs || []).find(x => x.id === view.id);
+        back({ tab: "dms" });
+        if (g) {
+          v.append(el("h2", `👥 ${g.name}`), el("div", g.members.map(name).join(", "), "dim"));
+          let lastMeIdx = -1;
+          g.messages.forEach((m, idx) => {
+            if (m.who === ME) lastMeIdx = idx;
+            const wrap = div("msg-wrap");
+            if (m.who !== ME) wrap.append(el("div", name(m.who), "msg-sender"));
+            wrap.append(el("div", m.text, "msg" + (m.who === ME ? " me" : "")));
+            v.append(wrap);
+          });
+          if (lastMeIdx !== -1 && g.messages[lastMeIdx]?.seen) {
+            v.append(el("div", "Seen", "seen-lbl"));
+          }
+          if (busy && typingTarget) v.append(renderTypingBubble(typingTarget));
+          v.append(composer("gc-" + g.id, `Message ${g.name}…`, "Send", (text, key) =>
+            act(`GC: "${g.name}" (${g.members.join(", ")}): ${text}. Have 1-2 members reply in gcReplies.`, COST.dm, () => {
+              g.messages.push({ who: ME, text, seen: false });
+            }, key, g.id, g.name)
+          ));
+        }
       } else if (t === "notes") {
         renderAlerts(v);
       } else if (t === "user") {
@@ -1191,10 +1486,16 @@ Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aur
     $("fab").onclick = () => go({ tab: "compose" });
     $("event").onclick = randomEvent;
     $("keyBtn").onclick = openKeyModal;
+    $("modal").hidden = true;
+    $("toast").hidden = true;
 
     try {
-      const saved = localStorage.getItem("wb_github_v1");
-      if (saved) S = { ...fresh(), ...JSON.parse(saved) };
+      const saved = localStorage.getItem("wb_github_v2");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        S = { ...fresh(), ...parsed };
+        if (!Array.isArray(S.gcs)) S.gcs = fresh().gcs;
+      }
     } catch {}
 
     render();
