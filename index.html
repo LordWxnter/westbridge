@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Westbridge Feed</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+  <style>
+    :root {
+      --bg: #141418;
+      --card: #1f2027;
+      --card-2: #282a34;
+      --fg: #f4f4f6;
+      --dim: #9a9ca8;
+      --line: #323542;
+      --acc: #4a9ce8;
+      --on: #ffffff;
+      --good: #46cf62;
+      --mid: #f6c935;
+      --bad: #f0616d;
+      --orange: #f58a07;
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #f8f9fb;
+        --card: #ffffff;
+        --card-2: #eef1f6;
+        --fg: #15171a;
+        --dim: #656a73;
+        --line: #dfe3ec;
+        --acc: #1d74c9;
+        --good: #1f9d45;
+        --mid: #a87d00;
+        --bad: #cc3340;
+        --orange: #b86200;
+        color-scheme: light;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 15px/1.45 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .wrap {
+      max-width: 540px;
+      margin: auto;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      z-index: 5;
+      padding-block: 10px 8px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    #status { font-size: 13px; color: var(--acc); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .key-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--fg);
+      flex: none;
+    }
+    .key-btn.ok { border-color: color-mix(in srgb, var(--good) 50%, var(--line)); color: var(--good); }
+    main { padding-block: 0 160px; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { background: none; border: 0; padding: 0; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    input[type=text], input[type=password], textarea, select {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    h2 { font-size: 17px; margin: 18px 0 8px; }
+    .line { display: flex; align-items: center; gap: 10px; }
+    .grow { flex: 1; min-width: 0; }
+    .dim { color: var(--dim); font-weight: 400; font-size: 13px; }
+    .b { font-weight: 800; }
+    .badge {
+      display: inline-grid;
+      place-items: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--acc);
+      color: #fff;
+      font-size: 9px;
+      margin-left: 4px;
+      vertical-align: 1px;
+    }
+    .av {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      background-size: cover;
+      background-position: center;
+    }
+    .av.s { width: 58px; height: 58px; font-size: 19px; border: 2px solid var(--acc); }
+    .av.xs { width: 24px; height: 24px; font-size: 11px; }
+    .av.xl { width: 96px; height: 96px; font-size: 34px; border: 4px solid var(--bg); margin-top: -48px; }
+
+    /* Stories / Daily Notes rail */
+    .stories {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 14px 0 12px;
+      border-bottom: 1px solid var(--line);
+      scrollbar-width: none;
+    }
+    .stories::-webkit-scrollbar { display: none; }
+    .story-item {
+      position: relative;
+      flex: none;
+      width: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .story-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .note-bubble {
+      position: relative;
+      max-width: 86px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      color: var(--fg);
+      font-size: 10.5px;
+      line-height: 1.25;
+      padding: 4px 7px;
+      border-radius: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: -2px;
+      box-shadow: 0 4px 12px #0004;
+    }
+    .note-plus {
+      position: absolute;
+      bottom: 18px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--acc);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--bg);
+    }
+
+    .post { display: flex; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .post .grow { overflow-wrap: anywhere; }
+    .text { white-space: pre-wrap; margin: 3px 0; }
+    .photo { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 14px; text-align: center; color: var(--dim); margin: 8px 0; }
+    .acts { display: flex; gap: 22px; color: var(--dim); font-size: 13px; margin-top: 6px; }
+    .acts .on { color: var(--acc); font-weight: 800; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin: 8px 0; overflow-wrap: anywhere; box-shadow: 0 2px 10px #0002; }
+    .row { display: flex; gap: 12px; width: 100%; text-align: left; padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; align-items: flex-start; }
+    .pill, .soft { border-radius: 99px; padding: 10px 18px; font-weight: 800; }
+    .pill { background: var(--acc); color: var(--on); }
+    .soft { background: var(--card); border: 1px solid var(--line); }
+    .wide { display: block; width: 100%; margin: 8px 0; }
+    .plus { background: var(--orange); color: #fff; border-radius: 9px; width: 28px; height: 28px; font-weight: 800; flex: none; }
+    .bar { height: 12px; border-radius: 9px; background: var(--line); position: relative; overflow: hidden; flex: 1; }
+    .bar i { position: absolute; top: 0; bottom: 0; border-radius: 9px; background: var(--acc); }
+    .compose { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding: 12px 0; }
+    .msg { width: fit-content; max-width: 80%; padding: 9px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .msg.me { margin-left: auto; background: var(--acc); color: var(--on); border-color: transparent; }
+    .banner { height: 110px; border-radius: 0 0 18px 18px; background: linear-gradient(130deg, #121524, #3a2230 55%, #23314d); }
+    .tabs { display: flex; justify-content: space-around; margin-top: 12px; border-bottom: 1px solid var(--line); }
+    .tabs button { padding: 8px 12px; color: var(--dim); font-weight: 600; }
+    .tabs [aria-current="true"] { color: var(--acc); box-shadow: inset 0 -3px var(--acc); }
+    .pick { display: flex; gap: 8px; align-items: center; padding: 6px 0; }
+    .float { position: fixed; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); z-index: 6; box-shadow: 0 8px 24px #0005; }
+    #fab { right: max(16px, env(safe-area-inset-right, 0px)); width: 56px; height: 56px; font-size: 28px; padding: 0; }
+    #event { left: max(16px, env(safe-area-inset-left, 0px)); }
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 6;
+    }
+    nav button { font-size: 11px; color: var(--dim); min-width: 56px; }
+    nav span { display: block; font-size: 20px; }
+    nav [aria-current="true"] { color: var(--acc); font-weight: 800; }
+    .new ul { margin: 6px 0 0; padding-left: 20px; }
+
+    /* Modal */
+    #modal { position: fixed; inset: 0; background: #0009; backdrop-filter: blur(4px); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+    .sheet {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      overflow: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 16px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px));
+      animation: up .18s ease-out;
+    }
+    .sheet .wide { border-radius: 16px; text-align: left; }
+
+    /* Grouped Glass Toast */
+    #toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 74px);
+      left: 0;
+      right: 0;
+      z-index: 9;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+    .tcard {
+      pointer-events: auto;
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 12px 14px 10px;
+      box-shadow: 0 14px 36px #0007;
+      width: 100%;
+      max-width: 410px;
+      animation: up .2s ease-out;
+      overflow: hidden;
+    }
+    .t-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tpill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .tpill.up { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+    .tpill.dn { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+    .t-bar { height: 3px; background: var(--line); border-radius: 99px; margin-top: 10px; overflow: hidden; }
+    .t-bar > i { display: block; height: 100%; width: 100%; background: var(--acc); transform-origin: left; animation: shrink 12s linear forwards; }
+    @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+    /* Grouped Alerts */
+    .tgl { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin: 14px 0 6px; font-weight: 800; }
+    .group-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 4px 14px; margin-bottom: 10px; }
+    .group-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 6px; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 800; color: var(--acc); }
+    .group-card .row:last-child { border-bottom: 0; }
+    .quote-box { margin-top: 5px; padding: 6px 10px; border-left: 2.5px solid var(--acc); background: var(--card-2); border-radius: 0 8px 8px 0; font-size: 12.5px; color: var(--dim); }
+
+    .up { color: var(--good); font-weight: 800; }
+    .dn { color: var(--bad); font-weight: 800; }
+    .tx { color: var(--dim); padding: 2px 8px; font-size: 16px; }
+    @keyframes up { from { transform: translateY(16px); opacity: 0; } }
+    button { transition: transform .08s, opacity .15s; }
+    button:active:not(:disabled) { transform: scale(.97); }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" id="head"></div>
+    <div class="wrap top-bar">
+      <div id="status" role="status">Ready</div>
+      <button type="button" class="key-btn" id="keyBtn">🔑 API Key</button>
+    </div>
+  </header>
+  <main class="wrap" id="view"></main>
+  <button type="button" id="event" class="float pill">🎲 Event ⚡3</button>
+  <button type="button" id="fab" class="float pill" aria-label="New post">+</button>
+  <nav id="nav"></nav>
+  <div id="toast" hidden></div>
+  <div id="modal" hidden></div>
+
+  <script>
+    const ME = "chxmicallvance";
+    const KEY_STORAGE = "wb_groq_key";
+    const MODEL_STORAGE = "wb_groq_model";
+    const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+    const C = (name, bio, vibe, fol, rel, hue) => ({ name, bio, vibe, fol, rel, hue, mem: [] });
+    const CAST = () => ({
+      sabrinadavidd_: C("Sabrina David", "film camera, sketchbook, too many cinnamon rolls", "Vance's classmate who barely knows him yet. Kind, observant, glasses, photography and art, well off, loves travel. Warm full sentences, some sparkles.", 1400, 0, 350),
+      ChloChlo: C("Chloey Morlang", "if it happened, i already posted it", "Loud gossip who stirs things up for fun. Dramatic, playful.", 8900, null, 330),
+      Miaramimiffy: C("Mirami", "bows, matcha, not interested", "Soft aesthetic, picky, refuses plans often, secretly lonely.", 5200, null, 150),
+      NathanWilliams: C("Nathan", "CARS. GYM. thats it", "Cocky gearhead rival. ALL CAPS bursts and 😤.", 22000, null, 25),
+      PrefectPriya: C("Priya Kapoor", "Prefect. Yes, I will report that.", "Strict, formal, long words, softer than she looks.", 1900, null, 265),
+      cupidstwin: C("Elijah", "i film things. sometimes i go to class", "Sleepy film kid who talks like a movie critic.", 1200, null, 95),
+      heyemoboy: C("Jasper", "static and eyeliner", "Moody poetic lowercase musician, dry but loyal.", 19700, null, 220),
+      acexx: C("Ace", "bet", "Daredevil who dares everyone. Very short messages.", 3100, null, 285),
+      draccie: C("Draccie", "bassist. do not perceive me", "Deadpan goth bassist, brutally honest.", 2700, null, 0),
+      dantee: C("Dante", "back stairwell regular", "Cool skipper who knows every hiding spot and everyone's business.", 7600, null, 245),
+      "rafi.rolls": C("Rafi Santos", "skateboard confiscated 4x", "Cheerful skater, chaotic optimist, bad puns.", 2300, null, 45),
+      yunabeats: C("Yuna Park", "drumsticks in every pocket", "Competitive drummer wanting to start a band. Blunt, energetic.", 3400, null, 190),
+      "bianca.reign": C("Bianca Reyes", "table one. ask around", "Queen bee who runs the popular clique. Sweet voice, sharp edges.", 31000, null, 310),
+      "kenji.exe": C("Kenji Mori", "i fixed the wifi. you're welcome", "Quiet tech kid who finds out things. Precise, sarcastic.", 900, null, 170),
+      "lou.lucky": C("Lou Navarro", "canteen economist", "Hustler who trades snacks and secrets. Chatty, charming.", 4100, null, 70),
+      "westbridge.daily": C("Westbridge Daily", "your school paper, fact-checked(ish)", "School news account. Posts short punchy headline-style stories about what is really happening at school, including rumors and the player when notable. Neutral, formal tone.", 6500, null, 200)
+    });
+
+    let n = 0;
+    const uid = () => Date.now().toString(36) + (n++);
+    const post = (who, text, day, likes, replies = []) => ({ id: uid(), who, text, day, likes, reposts: Math.round(likes / 40), replies });
+
+    const fresh = () => {
+      const chars = CAST();
+      chars.sabrinadavidd_.rel = 0;
+      chars.sabrinadavidd_.unlocked = true;
+      return {
+        day: 1, energy: 20, lvl: 1, xp: 0, points: 0, followers: 1, aura: 0, humor: 0, progress: 0, milestone: 0, tokens: 0, pc: 0,
+        goal: "become the most well-known student in school and a great guitarist with a band people talk about",
+        world: "A regular high school where most kids break the rules: skipping class, sneaking out, and hanging out in places they shouldn't.",
+        me: { name: "Vance Whitmere", bio: "Just another face in the hallway, trying to make sure I'm the one people actually talk about." },
+        skills: { Guitar: 0, Charisma: 0, Wit: 0, Rebellion: 0 },
+        chars, pics: {}, unread: {},
+        story: null, // Player's daily note (resets each day)
+        charNotes: { // NPC daily notes (resets each day)
+          sabrinadavidd_: "cinnamon rolls on 4th st were elite",
+          heyemoboy: "3am static sounds better in mono",
+          yunabeats: "stairwell auditions still open",
+          dantee: "back stairwell is unlocked btw"
+        },
+        posts: [
+          post("NathanWilliams", "NEW WHEELS ARRIVED TODAY 😤 who wants a ride or are u all stayin losers 😤", 1, 222),
+          post("sabrinadavidd_", "that new bakery on 4th street displays the cinnamon rolls like art. i had no choice but to buy three", 1, 41),
+          post("heyemoboy", "radio static at 3am. writing something to it", 1, 197),
+          post("cupidstwin", "sleeping during math is the only thing keeping me sane in this building", 1, 62),
+          post("PrefectPriya", "Reminder: the back stairwell is not a lounge. I am keeping a list.", 1, 18),
+          post("yunabeats", "need a guitarist who can keep up. auditions in the stairwell. bring your own ego", 1, 94)
+        ],
+        dms: {},
+        notes: [{ who: "sabrinadavidd_", text: "followed you", quote: "", day: 1, kind: "social" }],
+        quests: [
+          { text: "Make your first post.", xp: 40 },
+          { text: "Invite someone to hang out.", xp: 40 },
+          { text: "Reply to someone's post.", xp: 40 }
+        ],
+        activities: [],
+        log: []
+      };
+    };
+
+    const COST = { post: 2, reply: 1, dm: 0, invite: 3, event: 3, chars: 3 };
+    const maxEnergy = () => 20;
+    const need = () => 60 + 20 * S.lvl;
+    const MS = ["Get people to learn your name","Make one real friend","Play guitar in front of one person","Reach 100 followers","Learn your first full song","Post a clip of you playing","Get a classmate to share your post","Win over a skeptic","Jam in the back stairwell","Turn a rival into an unlikely ally","Get complimented by a teacher","Write your own riff","Gather three people for a jam","Get recognized in the canteen","Finish an original song","Land a joke that goes school-wide","Reach 1K followers","Form a band with a name","Hold your first band practice","Earn Priya's grudging respect","Play at lunch break","Get requested by a stranger","Make a poster for your band","Survive a bad performance","Get a song played at a school event","Become known in another grade","Collab with a musician from another group","Get a fan page","Headline a battle of the bands","Beat Nathan at something","Reach 5K followers","Record a demo","Get your song stuck in everyone's head","Befriend the queen bee","Fill the gym for a show","Get a good rumor spread about you","Teach someone to play guitar","Get featured in the school paper","Master a hard solo","Reach 20K followers","Play an off-campus gig","Hear students chant your name","Unite two rival cliques","Get a standing ovation","Release your first EP","Become the face of the school","Reach 50K followers","Headline the end-of-year concert","Shift the school's social hierarchy","Become a school legend"];
+    const MSKILLS = ["Guitar", "Charisma", "Wit", "Rebellion"];
+    const msFx = i => ({ xp: 40 + i * 4, sk: MSKILLS[i % 4], aura: i % 2 ? 0 : 4, humor: i % 2 ? 4 : 0 });
+    const msCost = j => (j < 25 ? 2 : 3) + (j % 2);
+    const msReq = i => { let s = 0; for (let j = i % 4; j <= i; j += 4) s += msCost(j); return s * 2; };
+    const mileFx = fx => {
+      S.aura = clamp(S.aura + fx.aura, -100, 100);
+      S.humor = clamp(S.humor + fx.humor, -100, 100);
+      S.followers += Math.round(S.followers * .05) + 5;
+      S.progress = Math.min(100, S.progress + 2);
+      gain(fx.xp);
+    };
+
+    const SAFE = "Hard rules that override everything: every character is a high school student. No sexual content or innuendo; romance is only sweet (dates, holding hands, saying i love you). No drug, alcohol or smoking use shown as cool, and no self-harm.";
+    const FORMAT = `Reply with ONLY valid JSON, all fields optional:
+{"narration":"one short sentence","followers":0,"aura":0,"humor":0,"progress":0,"xp":0,"rel":{"handle":0},"likes":0,"reposts":0,"replies":[{"who":"handle","text":""}],"posts":[{"who":"handle","text":"","likes":0,"replies":[{"who":"handle","text":""}]}],"dms":[{"who":"handle","text":""}],"notifications":[{"who":"handle","text":"did something","quote":""}],"invites":[{"who":"handle","accept":true,"quote":""}],"notes":{"handle":"short note"},"questsDone":["exact quest text"],"newQuests":[{"text":"","xp":90}],"newCharacters":[{"handle":"","name":"","bio":"","vibe":""}],"memories":[{"who":"handle","text":"short memory"}],"why":{"followers":"","aura":"","humor":"","rel":{"handle":""}},"ending":""}
+Numbers are CHANGES (rel changes -2 to 2; in DMs only sign matters; xp 0-15; aura/humor -12 to 12; progress 0-4). "followers" is -10 to 10 growth score. Use exact handles. Max 3 posts, 3 dms, 5 replies. Characters marked LOCKED have no relationship yet: never include them in rel or have them accept/receive invites.`;
+
+    let S = fresh(), view = { tab: "home" }, busy = false, drafts = {}, lastEnding = "", tt, scene = null, chosen = new Set();
+
+    const $ = id => document.getElementById(id);
+    const list = x => Array.isArray(x) ? x : [];
+    const num = x => Number(x) || 0;
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const fmt = x => x >= 1000 ? (x / 1000).toFixed(1).replace(/\.0$/, "") + "K" : String(x);
+    const has = h => Object.hasOwn(S.chars, h);
+    const handle = x => { const h = String(x || "someone").replace(/^@/, ""); return h === "__proto__" ? "someone" : h; };
+    const name = h => h === ME ? S.me.name : has(h) ? S.chars[h].name : h;
+
+    function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+    function add(p, ...kids) { p.append(...kids.filter(Boolean)); return p; }
+    function div(cls, ...kids) { return add(el("div", null, cls), ...kids); }
+    function btn(label, fn, cls) { const b = el("button", label, cls); b.type = "button"; b.onclick = fn; return b; }
+    function work(label, fn, cls) { const b = btn(label, fn, cls); b.disabled = busy; return b; }
+    function say(t) { $("status").textContent = t; }
+    function go(v) { view = v; render(); scrollTo(0, 0); }
+
+    const getApiKey = () => { try { return localStorage.getItem(KEY_STORAGE) || ""; } catch { return ""; } };
+    const setApiKey = k => { try { localStorage.setItem(KEY_STORAGE, k.trim()); } catch {} updateKeyBadge(); };
+    const getModel = () => { try { return localStorage.getItem(MODEL_STORAGE) || "llama-3.3-70b-versatile"; } catch { return "llama-3.3-70b-versatile"; } };
+    const setModel = m => { try { localStorage.setItem(MODEL_STORAGE, m); } catch {} };
+
+    function updateKeyBadge() {
+      const b = $("keyBtn");
+      const ok = !!getApiKey();
+      b.textContent = ok ? "🔑 Groq Ready" : "🔑 Set API Key";
+      b.classList.toggle("ok", ok);
+    }
+
+    function openKeyModal() {
+      const ki = el("input");
+      ki.type = "password";
+      ki.placeholder = "gsk_...";
+      ki.value = getApiKey();
+      ki.setAttribute("aria-label", "Groq API Key");
+
+      const ms = el("select");
+      for (const [val, label] of [
+        ["llama-3.3-70b-versatile", "Llama 3.3 70B (Rich roleplay)"],
+        ["llama-3.1-8b-instant", "Llama 3.1 8B Instant (Fastest)"]
+      ]) {
+        const o = el("option", label);
+        o.value = val;
+        if (getModel() === val) o.selected = true;
+        ms.append(o);
+      }
+
+      const w = div("",
+        el("h2", "Groq API Settings"),
+        el("div", "Stored locally in this browser for GitHub Pages play. Get a key at console.groq.com.", "dim"),
+        div("", el("div", "API Key", "tgl"), ki),
+        div("", el("div", "Model", "tgl"), ms),
+        btn("Save & Close", () => { setApiKey(ki.value); setModel(ms.value); popup(null); say("Groq settings saved."); }, "pill wide"),
+        btn("Clear Key", () => { setApiKey(""); popup(null); say("API key removed."); }, "soft wide")
+      );
+      popup(w);
+    }
+
+    async function groqJson(prompt) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        openKeyModal();
+        throw new Error("NO_KEY");
+      }
+      const res = await fetch(GROQ_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + apiKey
+        },
+        body: JSON.stringify({
+          model: getModel(),
+          temperature: 0.85,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: "You output ONLY valid JSON matching the requested schema." },
+            { role: "user", content: prompt }
+          ]
+        })
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        const err = new Error(errText || ("HTTP " + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      const data = await res.json();
+      const raw = data?.choices?.[0]?.message?.content || "{}";
+      try { return JSON.parse(raw); }
+      catch {
+        const match = raw.match(/\{[\s\S]*\}/);
+        return match ? JSON.parse(match[0]) : {};
+      }
+    }
+
+    function errMsg(e) {
+      if (!e) return "That didn't go through. Try again.";
+      if (e.message === "NO_KEY") return "Add your Groq API key first.";
+      if (e.status === 401) return "Invalid Groq API key. Check it under 🔑 API Key.";
+      if (e.status === 429) return "Groq rate limit hit. Wait a moment and try again.";
+      return "Network or Groq error. Try again.";
+    }
+
+    function bar(v, signed) {
+      const b = el("div", null, "bar"), i = el("i");
+      if (signed) {
+        const w = Math.abs(clamp(v, -100, 100)) / 2;
+        i.style.width = w + "%";
+        i.style.left = (v < 0 ? 50 - w : 50) + "%";
+        i.style.background = v >= 20 ? "var(--good)" : v > -20 ? "var(--mid)" : "var(--bad)";
+      } else {
+        i.style.left = "0";
+        i.style.width = clamp(v, 0, 100) + "%";
+      }
+      b.append(i);
+      return b;
+    }
+
+    function avatar(h, cls) {
+      const a = el("div", null, "av " + (cls || ""));
+      const pic = Object.hasOwn(S.pics, h) && S.pics[h];
+      if (pic && pic.startsWith("data:image/")) a.style.backgroundImage = `url("${pic}")`;
+      else {
+        a.textContent = (name(h)[0] || "?").toUpperCase();
+        a.style.background = `hsl(${has(h) ? S.chars[h].hue : 210} 50% 42%)`;
+      }
+      return a;
+    }
+
+    function link(node, h) {
+      node.style.cursor = "pointer";
+      node.tabIndex = 0;
+      node.setAttribute("role", "button");
+      node.setAttribute("aria-label", "Profile of " + name(h));
+      node.onclick = e => { e.stopPropagation(); go(h === ME ? { tab: "me", sub: "Overview" } : { tab: "user", who: h }); };
+      node.onkeydown = e => { if (e.key === "Enter") node.onclick(e); };
+      return node;
+    }
+
+    const title = (h, extra) => add(el("div"), el("span", name(h), "b"), el("span", "✓", "badge"), el("span", ` @${h}${extra || ""}`, "dim"));
+
+    function picker(h) {
+      const l = el("label", "Change photo", "soft");
+      const i = el("input");
+      i.type = "file"; i.accept = "image/*"; i.hidden = true;
+      l.tabIndex = 0; l.style.cursor = "pointer";
+      l.onkeydown = e => { if (e.key === "Enter") i.click(); };
+      i.onchange = () => {
+        const f = i.files[0]; if (!f || busy) return;
+        const img = new Image(), u = URL.createObjectURL(f);
+        img.onload = () => {
+          const c = document.createElement("canvas"); c.width = c.height = 128;
+          const m = Math.min(img.width, img.height);
+          c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 128, 128);
+          S.pics[h] = c.toDataURL("image/jpeg", .8);
+          URL.revokeObjectURL(u); render(); save();
+        };
+        img.onerror = () => say("Couldn't read that image file.");
+        img.src = u;
+      };
+      l.append(i);
+      return l;
+    }
+
+    function save() {
+      try { localStorage.setItem("wb_github_v1", JSON.stringify(S)); } catch {}
+    }
+
+    const reply = r => ({ who: handle(r && r.who), text: String((r && r.text) || "") });
+    function gain(xp) { S.xp += xp; while (S.xp >= need()) { S.xp -= need(); S.lvl++; S.points += 3; } }
+    function finish(match) { for (const q of S.quests.filter(match)) gain(q.xp); S.quests = S.quests.filter(q => !match(q)); }
+
+    async function act(what, cost, apply, key, focus) {
+      if (busy) return;
+      if (!getApiKey()) { openKeyModal(); say("Add your Groq API key to play."); return; }
+      if (S.energy < cost) { say("Out of energy. Tap Next day to refill."); return; }
+
+      const before = JSON.stringify(S);
+      const typed = drafts[key];
+      const b = { f: S.followers, a: S.aura, h: S.humor, rel: Object.fromEntries(Object.entries(S.chars).map(([k, c]) => [k, c.rel])) };
+
+      S.energy -= cost;
+      const target = apply && apply();
+      delete drafts[key];
+      busy = true; render(); say("People are typing…");
+
+      const chars = Object.entries(S.chars).map(([h, c]) =>
+        `${h} (${c.name}): ${c.vibe}${!c.unlocked ? " | LOCKED" : ""}${c.rel != null ? " | feeling " + Math.round(c.rel * 10) / 10 : ""}${c.mem && c.mem.length ? " | remembers: " + c.mem.slice(-5).join("; ") : ""}`
+      ).join("\n");
+
+      const ctx = {
+        skillsOutOf100: S.skills, day: S.day, followers: S.followers,
+        quests: S.quests.map(q => q.text), history: S.log.slice(-16),
+        timeline: S.posts.slice(0, 6).map(p => ({ who: p.who, text: p.text, replies: p.replies.slice(-3) })),
+        dms: Object.fromEntries(Object.entries(S.dms).map(([k, v]) => [k, v.slice(k === focus ? -12 : -3)]))
+      };
+
+      const prompt = `You run a fictional high school social media roleplay game.\nPlayer: ${S.me.name} (@${ME}), bio: ${S.me.bio}\nWorld: ${S.world}\nGoal: ${S.goal}\nNever write the player's own lines.\n${SAFE}\nCharacters:\n${chars}\n${FORMAT}\n\nSTATE: ${JSON.stringify(ctx)}\n\nPLAYER NOW: ${what}`;
+
+      try {
+        const r = await groqJson(prompt);
+        const f0 = clamp(num(r.followers), -10, 10);
+        const f = what.includes("(SPAM PENALTY") ? Math.max(-10, -Math.abs(f0) - 1) : f0;
+        S.followers = Math.max(1, Math.round(S.followers * (1 + f * 0.01) + Math.max(0, f)));
+        for (const k of ["aura", "humor"]) S[k] = clamp(S[k] + clamp(num(r[k]), -12, 12), -100, 100);
+        S.progress = clamp(S.progress + clamp(num(r.progress), 0, 4), 0, 100);
+
+        const lvl = S.lvl;
+        const noXp = what.startsWith("Sleeps") || what.startsWith("DMs") || what.startsWith("Milestone");
+        gain(noXp ? 0 : 10 + clamp(num(r.xp), 0, 15));
+
+        for (const [start, q] of [["Posts:", "Make your first post."], ["Invites", "Invite someone to hang out."], ["Replies", "Reply to someone's post."]]) {
+          if (what.startsWith(start)) finish(x => x.text === q);
+        }
+
+        for (const c of list(r.newCharacters).slice(0, 3)) {
+          const h = handle(c && c.handle);
+          if (c && c.handle && !has(h) && h !== ME) {
+            S.chars[h] = C(String(c.name || h), String(c.bio || ""), String(c.vibe || ""), 500 + Math.floor(Math.random() * 4000), null, Math.floor(Math.random() * 360));
+          }
+        }
+
+        const isDm = what.startsWith("DMs");
+        for (const [k, v] of Object.entries(r.rel || {})) {
+          const h = handle(k);
+          if (has(h) && S.chars[h].unlocked) {
+            S.chars[h].rel = clamp(num(S.chars[h].rel) + (isDm ? Math.sign(num(v)) * (0.1 + Math.random() * 0.4) : clamp(num(v), -2, 2)), -100, 100);
+          }
+        }
+
+        if (target) {
+          target.replies.push(...list(r.replies).map(reply));
+          target.likes += num(r.likes);
+          target.reposts += num(r.reposts);
+        }
+
+        for (const p of list(r.posts).slice().reverse()) {
+          if (p && p.text) S.posts.unshift(post(handle(p.who), String(p.text), S.day, num(p.likes), list(p.replies).map(reply)));
+        }
+
+        for (const m of list(r.dms)) {
+          if (m && m.text) {
+            const w = handle(m.who);
+            if (w === ME) continue;
+            if (!Object.hasOwn(S.dms, w)) S.dms[w] = [];
+            S.dms[w].push(reply(m));
+            if (!(view.tab === "chat" && view.who === w)) S.unread[w] = true;
+          }
+        }
+
+        if (what.startsWith("Sleeps") && S.day === 2 && !Object.hasOwn(S.dms, "sabrinadavidd_")) {
+          S.dms.sabrinadavidd_ = [{ who: "sabrinadavidd_", text: "hi! it's Sabrina from class 🙂 i saw you followed me back and wanted to say hi. how's your first day been?" }];
+          S.unread.sabrinadavidd_ = true;
+        }
+
+        if (r.notes && typeof r.notes === "object") {
+          for (const [k, txt] of Object.entries(r.notes)) {
+            const h = handle(k);
+            if (has(h) && txt) S.charNotes[h] = String(txt).slice(0, 60);
+          }
+        }
+
+        for (const m of list(r.memories)) {
+          const h = handle(m && m.who);
+          if (m && m.text && has(h)) {
+            const c = S.chars[h];
+            c.mem = [...(c.mem || []), String(m.text).slice(0, 140)].slice(-8);
+          }
+        }
+
+        for (const x of list(r.notifications)) {
+          if (x && x.text) {
+            const w = handle(x.who);
+            const kind = w === "westbridge.daily" || String(x.text).toLowerCase().includes("rumor") ? "buzz" : "social";
+            S.notes.unshift({ who: w, text: String(x.text), quote: String(x.quote || ""), day: S.day, kind });
+          }
+        }
+
+        for (const x of list(r.invites)) {
+          if (x) {
+            const w = handle(x.who);
+            S.notes.unshift({ who: w, text: x.accept ? "accepted your invitation" : "refused your invitation", quote: String(x.quote || ""), day: S.day, kind: "invite" });
+            if (S.activities[0] && x.accept) S.activities[0].with.push(w);
+          }
+        }
+
+        finish(q => list(r.questsDone).includes(q.text));
+        for (const q of list(r.newQuests)) {
+          if (q && q.text && S.quests.length < 3) S.quests.push({ text: String(q.text), xp: clamp(num(q.xp), 20, 120) });
+        }
+
+        S.log = [...S.log, `Day ${S.day}: ${what}${r.narration ? " → " + r.narration : ""}`].slice(-40);
+        S.posts = S.posts.slice(0, 40);
+        S.notes = S.notes.slice(0, 40);
+        for (const k in S.dms) S.dms[k] = S.dms[k].slice(-30);
+
+        busy = false; render();
+        say((S.lvl > lvl ? `⬆️ Level ${S.lvl}! +${(S.lvl - lvl) * 3} skill points. ` : "") + (r.narration ? String(r.narration) : "Done."));
+        save();
+
+        const d = deltas(b, r.why);
+        lastEnding = String(r.ending || r.narration || "");
+        if (!what.startsWith("DMs") && !what.startsWith("Activity ended")) showToast(d);
+        return d;
+      } catch (e) {
+        S = JSON.parse(before);
+        if (typed) drafts[key] = typed;
+        busy = false; render();
+        say(errMsg(e));
+      }
+    }
+
+    function field(key, label, value, rows) {
+      const i = el(rows ? "textarea" : "input");
+      if (rows) i.rows = rows; else i.type = "text";
+      i.id = "f-" + key; i.placeholder = label; i.setAttribute("aria-label", label);
+      i.value = drafts[key] ?? value ?? "";
+      i.oninput = () => drafts[key] = i.value;
+      return i;
+    }
+
+    function composer(key, hint, label, fn) {
+      const i = field(key, hint, "", 2);
+      return div("compose", i, work(label, () => { const t = i.value.trim(); if (t) fn(t, key); }, "pill"));
+    }
+
+    function card(p) {
+      const body = div("grow", title(p.who, ` · Day ${p.day}`));
+      const photo = p.text.match(/\[([^\]]+)\]/);
+      const t = el("div", p.text.replace(/\[[^\]]+\]/, "").trim(), "text");
+      if (view.tab !== "thread") { t.style.cursor = "pointer"; t.onclick = () => go({ tab: "thread", id: p.id }); }
+      body.append(t);
+      if (photo) body.append(el("div", "📷 " + photo[1], "photo"));
+      const tog = (k, txt, label) => {
+        const b = work(txt, () => { p[k] = !p[k]; render(); save(); }, p[k] ? "on" : "");
+        b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", !!p[k]);
+        return b;
+      };
+      const rep = btn(`💬 ${p.replies.length}`, () => go({ tab: "thread", id: p.id }));
+      rep.setAttribute("aria-label", "Replies");
+      body.append(div("acts", rep, tog("reposted", `⟲ ${fmt(p.reposts + (p.reposted ? 1 : 0))}`, "Repost"), tog("liked", `${p.liked ? "♥" : "♡"} ${fmt(p.likes + (p.liked ? 1 : 0))}`, "Like"), tog("saved", p.saved ? "★" : "☆", "Save")));
+      return div("post", link(avatar(p.who), p.who), body);
+    }
+
+    // Notes / Stories (reset every day)
+    const hasNote = h => h === ME ? !!(S.story && S.story.day === S.day) : !!S.charNotes[h];
+    const noteText = h => h === ME ? (hasNote(ME) ? S.story.text : "") : (S.charNotes[h] || "");
+
+    function openNoteSheet(h) {
+      if (h === ME) {
+        const live = hasNote(ME);
+        const ta = el("textarea");
+        ta.rows = 2; ta.maxLength = 60;
+        ta.placeholder = "Drop a quick note for today (resets tomorrow)…";
+        ta.value = live ? S.story.text : "";
+        const w = div("",
+          el("h2", "Your daily note"),
+          el("div", "Shows above your avatar in the stories bar and resets when you tap Next day.", "dim"),
+          el("div", null, div("", ta)),
+          btn(live ? "Update note" : "Share note", () => {
+            const txt = ta.value.trim();
+            if (!txt) return;
+            S.story = { text: txt, day: S.day };
+            popup(null); render(); save();
+          }, "pill wide")
+        );
+        if (live) w.append(btn("Remove note", () => { S.story = null; popup(null); render(); save(); }, "soft wide"));
+        w.append(btn("Close", () => popup(null), "soft wide"));
+        popup(w);
+        return;
+      }
+      const txt = noteText(h) || S.chars[h].bio;
+      popup(div("",
+        div("line", avatar(h), title(h)),
+        div("quote-box", txt),
+        el("div", hasNote(h) ? `Today's note · Day ${S.day}` : "Bio", "dim"),
+        btn("View profile", () => { popup(null); go({ tab: "user", who: h }); }, "pill wide"),
+        btn("Close", () => popup(null), "soft wide")
+      ));
+    }
+
+    function nextDay() {
+      const first = S.day === 1 && !Object.hasOwn(S.dms, "sabrinadavidd_");
+      act(
+        "Sleeps. A new school day starts; show overnight/morning happenings. Westbridge Daily (@westbridge.daily) posts one short news headline in posts and notifications." +
+        (first ? " Sabrina (@sabrinadavidd_) sends a warm first DM in dms." : ""),
+        0,
+        () => {
+          if (!S.pc) S.followers = Math.max(1, Math.round(S.followers * 0.97));
+          S.pc = 0;
+          S.day++;
+          S.energy = maxEnergy();
+          S.story = null;     // Reset player's daily note
+          S.charNotes = {}; // Reset NPC daily notes
+        }
+      );
+    }
+
+    async function randomEvent() {
+      if (busy) return;
+      if (!getApiKey()) { openKeyModal(); say("Add your Groq API key to trigger events."); return; }
+      if (S.energy < COST.event) { say("Out of energy. Tap Next day to refill."); return; }
+      busy = true; render(); say("Something is happening…");
+      const choiceFmt = 'Reply with ONLY JSON: {"situation":"2-3 sentences","options":["short action","short action","short action"]}.';
+      try {
+        const r = await groqJson(`Player: ${S.me.name}. World: ${S.world} Goal: ${S.goal} Day ${S.day}. Recent: ${S.log.slice(-5).join(" | ")}. ${SAFE}\nCreate a realistic high school situation right now. ${choiceFmt}`);
+        busy = false; render(); say("");
+        choicePopup("🎲 Event", r.situation, r.options, c => {
+          popup(null);
+          act(`Event: ${String(r.situation || "").slice(0, 300)} Player responds: ${c}. Show reactions and consequences.`, COST.event);
+        });
+      } catch (e) {
+        busy = false; render(); say(errMsg(e));
+      }
+    }
+
+    function peoplePicker(chosen) {
+      const box = div("card");
+      for (const h in S.chars) {
+        if (!S.chars[h].unlocked) continue;
+        const c = el("input"); c.type = "checkbox"; c.id = "p-" + h; c.checked = chosen.has(h);
+        c.onchange = () => c.checked ? chosen.add(h) : chosen.delete(h);
+        box.append(add(el("label", null, "pick"), c, el("span", name(h))));
+      }
+      return box;
+    }
+
+    const popup = n => { const m = $("modal"); m.replaceChildren(); m.hidden = !n; if (n) m.append(div("sheet", n)); };
+    const info = (h, b) => popup(div("", el("h2", h), el("div", b, "text"), btn("Close", () => popup(null), "pill wide")));
+    const wait = m => div("", el("h2", m), el("div", "People are typing…", "dim"));
+
+    const sg = v => (v > 0 ? "▲ +" : "▼ -") + Math.abs(Math.round(v * 10) / 10);
+    function deltas(b, why) {
+      const w = why && typeof why === "object" ? why : {}, rw = w.rel && typeof w.rel === "object" ? w.rel : {}, it = [];
+      const a1 = (l, v, y, s, who) => { if (Math.abs(v) >= 0.05) it.push({ t: `${l} ${sg(v)}${s || ""}`, l, v: sg(v) + (s || ""), g: !!s, up: v > 0, why: y ? String(y) : "", who }); };
+      a1("👥 Followers", S.followers - b.f, w.followers);
+      a1("🌟 Aura", S.aura - b.a, w.aura);
+      a1("😂 Humor", S.humor - b.h, w.humor);
+      for (const h in S.chars) { const c = S.chars[h]; if (c.rel != null) a1(name(h), c.rel - num(b.rel[h]), rw[h], "%", h); }
+      return it;
+    }
+
+    // Grouped Glassmorphic Toast
+    function showToast(it) {
+      const t = $("toast");
+      t.replaceChildren();
+      clearTimeout(tt);
+      t.hidden = !it.length;
+      if (!it.length) return;
+
+      const cardBox = div("tcard");
+      const top = div("line", el("span", "Updates", "b grow"), el("span", `${it.length} change${it.length > 1 ? "s" : ""}`, "dim"));
+      const xbtn = btn("✕", () => { t.hidden = true; }, "tx");
+      xbtn.setAttribute("aria-label", "Dismiss");
+      top.append(xbtn);
+      cardBox.append(top);
+
+      for (const [sec, pred] of [["Stats", x => !x.g], ["Relationships", x => x.g]]) {
+        const group = it.filter(pred);
+        if (!group.length) continue;
+        cardBox.append(el("div", sec, "tgl"));
+        const wrap = div("t-pills");
+        for (const item of group.slice(0, 6)) {
+          const p = btn("", () => info(item.t, item.why || "No explanation was given for this change."), "tpill " + (item.up ? "up" : "dn"));
+          if (item.who) p.append(avatar(item.who, "xs"));
+          p.append(el("span", item.l), el("span", item.v, item.up ? "up" : "dn"));
+          wrap.append(p);
+        }
+        cardBox.append(wrap);
+      }
+
+      cardBox.append(div("t-bar", el("i")));
+      t.append(cardBox);
+      tt = setTimeout(() => { t.hidden = true; }, 12000);
+    }
+
+    function choicePopup(head, sit, opts, pick, end) {
+      const w = div("", el("h2", head), el("div", String(sit || ""), "text"));
+      for (const o of list(opts).slice(0, 3)) w.append(btn(String(o), () => pick(String(o)), "soft wide"));
+      const i = el("textarea"); i.rows = 2; i.placeholder = "Or do your own thing…"; i.setAttribute("aria-label", "Custom action");
+      w.append(i, btn("Do it", () => { const v = i.value.trim(); if (v) pick(v); }, "pill wide"), end ? btn("End", end, "soft wide") : btn("Cancel", () => popup(null), "soft wide"));
+      popup(w);
+    }
+
+    async function startScene(a) {
+      scene = { text: a.text, who: a.with.slice(), log: [] };
+      popup(wait("Setting the scene…"));
+      await sceneStep("The group has just arrived. Describe the opening situation.");
+    }
+
+    async function sceneStep(choice) {
+      popup(wait("…"));
+      const choiceFmt = 'Reply with ONLY JSON: {"situation":"2-3 sentences","options":["short action","short action","short action"]}.';
+      try {
+        const r = await groqJson(`Player: ${S.me.name}. World: ${S.world} Goal: ${S.goal} Day ${S.day}. Activity: ${scene.text}. Attending: ${scene.who.map(h => h + " (" + name(h) + ")").join(", ")}. Log: ${scene.log.join(" > ")}. Choice: ${choice}. ${SAFE}\n${choiceFmt}`);
+        scene.log.push(choice.slice(0, 100) + " => " + String(r.situation || "").slice(0, 120));
+        scene.log = scene.log.slice(-8);
+        choicePopup("📅 " + scene.text, r.situation, r.options, sceneStep, endScene);
+      } catch (e) {
+        popup(div("", el("h2", "Couldn't continue"), el("div", errMsg(e), "dim"), btn("Try again", () => sceneStep(choice), "pill wide"), btn("End", endScene, "soft wide")));
+      }
+    }
+
+    async function endScene() {
+      popup(wait("Wrapping up…"));
+      const sc = scene;
+      const d = await act(`Activity ended: "${sc.text}" with ${sc.who.map(name).join(", ")}. Summary: ${sc.log.join(" > ")}. Set followers, aura, humor, rel, "ending", and "why".`, 0);
+      if (d) {
+        const w = div("", el("h2", "📅 How it ended"), el("div", lastEnding || "The hangout wrapped up.", "text"));
+        for (const x of d) {
+          const t = el("div", x.t, "b"); t.style.color = x.up ? "var(--good)" : "var(--bad)";
+          w.append(add(div("card"), t, x.why && el("div", x.why, "dim")));
+        }
+        if (!d.length) w.append(el("div", "No big changes.", "dim"));
+        w.append(btn("Close", () => popup(null), "pill wide"));
+        popup(w); scene = null;
+      }
+    }
+
+    function header() {
+      const h = $("head"); h.replaceChildren();
+      if (view.tab === "goals") h.append(div("line", el("span", "Lvl " + S.lvl, "b"), bar(S.xp / need() * 100), el("span", `${S.xp}/${need()} XP`, "dim")));
+      else h.append(div("line", el("span", "☀️ Day " + S.day, "b grow"), work("Next day", nextDay, "soft")), div("line", el("span", "⚡"), bar(S.energy / maxEnergy() * 100), el("span", `${S.energy}/${maxEnergy()}`, "dim")));
+    }
+
+    // Grouped Alerts Tab
+    function renderAlerts(v) {
+      v.append(el("h2", "Notifications"));
+      if (!S.notes.length) { v.append(el("div", "No notifications yet.", "dim")); return; }
+
+      const byDay = new Map();
+      for (const n of S.notes) {
+        const d = n.day || S.day;
+        if (!byDay.has(d)) byDay.set(d, []);
+        byDay.get(d).push(n);
+      }
+
+      const kinds = [
+        ["invite", "📅 Invites & Hangouts"],
+        ["buzz", "📰 School Buzz & Rumors"],
+        ["social", "💬 Activity & Reactions"]
+      ];
+
+      for (const [day, items] of byDay.entries()) {
+        const dayLabel = day === S.day ? "Today" : day === S.day - 1 ? "Yesterday" : "Day " + day;
+        v.append(el("div", dayLabel, "tgl"));
+
+        for (const [k, label] of kinds) {
+          const group = items.filter(x => (x.kind || "social") === k);
+          if (!group.length) continue;
+
+          const gCard = div("group-card");
+          const avatars = div("line");
+          avatars.style.gap = "4px";
+          for (const g of group.slice(0, 4)) avatars.append(avatar(g.who, "xs"));
+          gCard.append(div("group-head", el("span", `${label} (${group.length})`), avatars));
+
+          for (const x of group) {
+            const row = div("row",
+              link(avatar(x.who), x.who),
+              div("grow",
+                add(el("div"), el("span", name(x.who), "b"), el("span", ` ${x.text}`)),
+                x.quote ? div("quote-box", `"${x.quote}"`) : null
+              )
+            );
+            gCard.append(row);
+          }
+          v.append(gCard);
+        }
+      }
+    }
+
+    function render() {
+      const v = $("view"), t = view.tab;
+      v.replaceChildren();
+      header();
+      updateKeyBadge();
+
+      const back = to => v.append(div("compose", btn("← Back", () => go(to), "soft")));
+
+      if (t === "home") {
+        const rail = div("stories");
+        // Player story slot
+        const myItem = div("story-item");
+        if (hasNote(ME)) myItem.append(div("note-bubble", S.story.text));
+        const myAv = avatar(ME, "s");
+        if (!hasNote(ME)) myAv.style.borderColor = "var(--line)";
+        const myBtn = btn("", () => openNoteSheet(ME));
+        myBtn.style.display = "contents";
+        myItem.append(myAv);
+        if (!hasNote(ME)) myItem.append(div("note-plus", "+"));
+        myItem.append(el("span", hasNote(ME) ? "Your note" : "Add note"));
+        myItem.style.cursor = "pointer";
+        myItem.onclick = () => openNoteSheet(ME);
+        rail.append(myItem);
+
+        // NPC story slots
+        for (const h in S.chars) {
+          const item = div("story-item");
+          if (hasNote(h)) item.append(div("note-bubble", noteText(h)));
+          const av = avatar(h, "s");
+          if (!hasNote(h)) av.style.borderColor = "var(--line)";
+          item.append(av, el("span", name(h).split(" ")[0]));
+          item.style.cursor = "pointer";
+          item.onclick = () => openNoteSheet(h);
+          rail.append(item);
+        }
+        v.append(rail);
+        S.posts.forEach(p => v.append(card(p)));
+      } else if (t === "compose") {
+        back({ tab: "home" });
+        v.append(composer("new", "What's happening? Describe a photo in [brackets]. Costs ⚡2.", "Post", (text, key) =>
+          act("Posts: " + text + ((S.pc || 0) >= 5 ? " (SPAM PENALTY: 5+ posts today)" : ""), COST.post, () => {
+            S.pc = (S.pc || 0) + 1;
+            const p = post(ME, text, S.day, 0);
+            S.posts.unshift(p);
+            view = { tab: "home" };
+            return p;
+          }, key)
+        ));
+      } else if (t === "thread") {
+        const p = S.posts.find(x => x.id === view.id);
+        back({ tab: "home" });
+        if (p) {
+          v.append(card(p), composer("r" + p.id, "Post your reply (⚡1)", "Reply", (text, key) =>
+            act(`Replies "${text}" to @${p.who}'s post "${p.text}"`, COST.reply, () => {
+              const q = S.posts.find(x => x.id === p.id);
+              q.replies.push({ who: ME, text });
+              return q;
+            }, key)
+          ));
+          for (const r of p.replies) v.append(div("post", link(avatar(r.who), r.who), div("grow", title(r.who), el("div", r.text, "text"))));
+        }
+      } else if (t === "goals") {
+        v.append(el("h2", "Main goal"), div("card", el("div", S.goal, "b"), div("line", bar(S.progress), el("span", Math.round(S.progress) + "%")), el("div", S.world, "dim"), btn("🌍 Customize world", () => go({ tab: "world" }), "soft wide")));
+        v.append(el("h2", "Milestones"), el("div", `✅ ${S.milestone}/50 cleared · 🔓 ${S.tokens || 0} unlock${S.tokens === 1 ? "" : "s"}`, "dim"));
+        const i = S.milestone;
+        if (i >= MS.length) v.append(div("card", el("div", "🏆 All 50 milestones cleared!", "b")));
+        else {
+          const fx = msFx(i), lack = Math.max(0, msReq(i) - S.skills[fx.sk]), pts = Math.ceil(lack / 2);
+          const claim = work(`🔓 Claim · ${pts ? pts + " point" + (pts === 1 ? "" : "s") : "free"}`, () =>
+            act(`Milestone claimed: "${MS[i]}" (${fx.sk}). Show reactions in rel and one post or DM.`, 0, () => {
+              S.points -= pts;
+              S.skills[fx.sk] = Math.max(S.skills[fx.sk], msReq(i));
+              mileFx(fx);
+              S.milestone++;
+              if (S.milestone % 5 === 0) S.tokens = (S.tokens || 0) + 1;
+            }), "pill wide");
+          claim.disabled = busy || S.points < pts;
+          v.append(div("card", el("div", `#${i + 1} ${MS[i]}`, "b"), el("div", `Needs ${fx.sk} ${msReq(i)} (you have ${S.skills[fx.sk]}).`, "dim"), claim));
+        }
+        v.append(el("h2", "Side quests"));
+        const q = div("card");
+        for (const x of S.quests) q.append(div("row", el("span", "○"), div("grow", el("div", x.text), el("div", `+${x.xp} XP`, "dim"))));
+        if (!S.quests.length) q.append(el("div", "All done!", "dim"));
+        v.append(q);
+
+        v.append(el("h2", `Skills · ${S.points} points to use`));
+        const sk = div("card");
+        for (const [k, val] of Object.entries(S.skills)) {
+          const b = work("+", () => { S.points--; S.skills[k] = Math.min(100, S.skills[k] + 2); render(); save(); }, "plus");
+          b.disabled = busy || S.points < 1 || val >= 100;
+          sk.append(el("div", k, "b"), div("line", bar(val), el("span", val + "/100", "dim"), b));
+        }
+        v.append(sk, work(`+ Add 3 new characters ⚡${COST.chars}`, () => act("Three brand new transfer students appear in newCharacters and each posts once.", COST.chars), "pill wide"));
+      } else if (t === "world") {
+        back({ tab: "goals" });
+        const g = field("goal", "Main goal", S.goal, 2), w = field("world", "World description", S.world, 5);
+        v.append(el("h2", "Main goal"), g, el("h2", "World"), w, work("Save world", () => { S.goal = g.value.trim() || S.goal; S.world = w.value.trim() || S.world; delete drafts.goal; delete drafts.world; go({ tab: "goals" }); save(); }, "pill wide"));
+        let sure = false;
+        const x = work("Reset world", () => {
+          if (!sure) { sure = true; x.textContent = "Tap again to erase everything"; return; }
+          const pics = S.pics; S = fresh(); S.pics = pics; drafts = {}; go({ tab: "home" }); save();
+        }, "soft wide");
+        v.append(x);
+      } else if (t === "dms") {
+        v.append(el("h2", "Messages"));
+        for (const [k, m] of Object.entries(S.dms)) {
+          const b = btn("", () => { delete S.unread[k]; go({ tab: "chat", who: k }); save(); }, "row");
+          add(b, avatar(k), div("grow", el("div", (S.unread[k] ? "● " : "") + name(k), "b"), el("div", (m.at(-1)?.text || "").slice(0, 80), "dim")));
+          v.append(b);
+        }
+        v.append(el("div", "To message someone new, open their profile.", "dim"));
+      } else if (t === "chat") {
+        const w = view.who;
+        back({ tab: "dms" });
+        v.append(link(div("line", avatar(w), title(w)), w));
+        for (const m of S.dms[w] || []) v.append(el("div", m.text, "msg" + (m.who === ME ? " me" : "")));
+        v.append(composer("d" + w, "Send a message (free)", "Send", (text, key) =>
+          act(`DMs @${w}: ${text} (reply in dms)`, COST.dm, () => { (S.dms[w] ||= []).push({ who: ME, text }); }, key, w)
+        ));
+      } else if (t === "notes") {
+        renderAlerts(v);
+      } else if (t === "user") {
+        const h = view.who;
+        back({ tab: "home" });
+        if (!has(h)) v.append(avatar(h), el("div", "@" + h, "b"), el("div", "Low profile.", "dim"));
+        else {
+          const c = S.chars[h];
+          v.append(
+            el("div", null, "banner"), avatar(h, "xl"), title(h), el("div", c.bio, "text"), el("div", fmt(c.fol) + " Followers", "b"),
+            div("compose", btn("✉️ Message", () => go({ tab: "chat", who: h }), "pill"), c.unlocked && btn("📅 Invite", () => { chosen = new Set([h]); go({ tab: "me", sub: "Activities" }); }, "soft")),
+            el("h2", "Relationship"),
+            c.unlocked
+              ? div("card line", bar(num(c.rel), true), el("span", (Math.round(c.rel * 10) / 10) + "%"))
+              : div("card", el("div", "🔒 Locked", "b"), el("div", `Unlocks cost 1 token (you have ${S.tokens || 0}).`, "dim"), (() => {
+                  const b = work("🔓 Unlock · 1 token", () => { S.tokens--; c.unlocked = true; if (c.rel == null) c.rel = 0; render(); save(); }, "pill wide");
+                  b.disabled = busy || !(S.tokens > 0);
+                  return b;
+                })()),
+            el("h2", "Posts")
+          );
+          const mine = S.posts.filter(p => p.who === h);
+          mine.forEach(p => v.append(card(p)));
+          if (!mine.length) v.append(el("div", "No posts yet.", "dim"));
+        }
+      } else {
+        const sub = view.sub || "Overview";
+        v.append(
+          el("div", null, "banner"), avatar(ME, "xl"), title(ME), el("div", S.me.bio, "text"), el("div", fmt(S.followers) + " Followers", "b"),
+          div("compose", picker(ME), btn("Edit profile", () => go({ tab: "edit" }), "soft")),
+          btn("🌍 Customize world", () => go({ tab: "world" }), "soft wide"),
+          btn("📖 Activity log", () => go({ tab: "log" }), "soft wide")
+        );
+        const tabs = div("tabs");
+        for (const s of ["Overview", "Posts", "Activities"]) {
+          const b = btn(s, () => { view = { tab: "me", sub: s }; render(); });
+          b.setAttribute("aria-current", s === sub);
+          tabs.append(b);
+        }
+        v.append(tabs);
+
+        if (sub === "Overview") {
+          v.append(el("h2", "Social media presence"), div("card", el("div", "😂 Humor"), div("line", bar(S.humor, true), el("span", Math.round(S.humor) + "%")), el("div", "🌟 Aura"), div("line", bar(S.aura, true), el("span", Math.round(S.aura) + "%"))));
+          const rel = Object.entries(S.chars).filter(([, c]) => c.unlocked);
+          v.append(el("h2", `Relationships (${rel.length})`));
+          for (const [h, c] of rel) {
+            const b = btn("", () => go({ tab: "user", who: h }), "card wide");
+            add(b, div("line", avatar(h), title(h)), div("line", bar(c.rel, true), el("span", (Math.round(c.rel * 10) / 10) + "%")));
+            v.append(b);
+          }
+        } else if (sub === "Posts") {
+          S.posts.filter(p => p.who === ME).forEach(p => v.append(card(p)));
+        } else {
+          v.append(el("h2", "Create activity"));
+          const what = field("activity", "What are you planning? e.g. rooftop jam after class", "", 2);
+          v.append(what, el("div", "Who's invited?", "dim"), peoplePicker(chosen), work(`+ Send invites ⚡${COST.invite}`, () => {
+            const t = what.value.trim(), who = [...chosen];
+            if (!t || !who.length) { say("Write a plan and pick at least one person."); return; }
+            act(`Invites ${who.join(", ")} to: ${t}. Answer in "invites".`, COST.invite, () => { S.activities.unshift({ text: t, day: S.day, with: [] }); chosen = new Set(); }, "activity")
+              .then(d => { const a = S.activities[0]; if (d && a && a.text === t && a.with.length) startScene(a); });
+          }, "pill wide"));
+          for (const a of S.activities) v.append(div("card", el("div", a.text, "b"), el("div", `Day ${a.day} · ${a.with.length ? "going: " + a.with.map(name).join(", ") : "nobody yet"}`, "dim")));
+        }
+      }
+
+      if (t === "edit") {
+        v.replaceChildren(); back({ tab: "me" });
+        const a = field("nm", "Name", S.me.name), b = field("bio", "Bio", S.me.bio, 4);
+        v.append(el("h2", "Name"), a, el("h2", "Bio"), b, work("Save profile", () => { S.me = { name: a.value.trim() || S.me.name, bio: b.value.trim() }; delete drafts.nm; delete drafts.bio; go({ tab: "me" }); save(); }, "pill wide"));
+      }
+      if (t === "log") {
+        v.replaceChildren(); back({ tab: "me" });
+        v.append(el("h2", "Activity log"));
+        for (const x of S.log.slice().reverse()) v.append(el("div", x, "row"));
+        if (!S.log.length) v.append(el("div", "Nothing logged yet.", "dim"));
+      }
+
+      $("fab").hidden = t !== "home";
+      $("event").hidden = t !== "home";
+      $("event").disabled = busy;
+      const unread = Object.keys(S.unread).length;
+      $("nav").replaceChildren(...[
+        ["home", "🏠", "Home"],
+        ["goals", "🎯", "Goals"],
+        ["dms", "💬", unread ? `DMs (${unread})` : "DMs"],
+        ["notes", "🔔", "Alerts"],
+        ["me", "👤", "Profile"]
+      ].map(([k, i, l]) => {
+        const b = btn("", () => go({ tab: k }));
+        add(b, el("span", i), document.createTextNode(l));
+        b.setAttribute("aria-current", t === k);
+        return b;
+      }));
+    }
+
+    $("fab").onclick = () => go({ tab: "compose" });
+    $("event").onclick = randomEvent;
+    $("keyBtn").onclick = openKeyModal;
+
+    try {
+      const saved = localStorage.getItem("wb_github_v1");
+      if (saved) S = { ...fresh(), ...JSON.parse(saved) };
+    } catch {}
+
+    render();
+    say(getApiKey() ? "Groq key loaded. Ready to play." : "Tap 'Set API Key' to connect your Groq key.");
+  </script>
+</body>
+</html>
